@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pocket Recovery Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-color: #0b0d23;
+  --text-color: #e6e6e6;
+  --accent: #7f5af0;
+  --panel-bg: rgba(255,255,255,0.08);
+  --panel-bg-hover: rgba(255,255,255,0.12);
+}
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  transition: 0.3s;
+}
+body.light-mode { background: #f5f5f5; color:#111; }
+header {
+  background: var(--panel-bg);
+  backdrop-filter: blur(15px);
+  padding: 1rem 2rem;
+  text-align: center;
+  border-bottom-left-radius: 25px;
+  border-bottom-right-radius: 25px;
+}
+header h1 {
+  font-family:'Rubik',sans-serif;
+  font-weight:700;
+  font-size:2.5rem;
+  color: var(--accent);
+  margin:0;
+}
+main {
+  display:flex;
+  flex-wrap:wrap;
+  gap:1.5rem;
+  padding:2rem;
+  justify-content:center;
+}
+.panel {
+  background: var(--panel-bg);
+  border-radius:25px;
+  padding:1.5rem;
+  min-width:320px;
+  max-width:380px;
+  transition: transform 0.3s;
+}
+.panel:hover { transform: translateY(-5px); }
+textarea,input,select,button {
+  width:100%;
+  padding:0.7rem;
+  margin-top:0.5rem;
+  border-radius:15px;
+  border:none;
+  font-family:'Poppins',sans-serif;
+}
+button {
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-weight:600;
+  margin-top:0.5rem;
+  border-radius:15px;
+}
+#journalFeed {
+  max-height:200px;
+  overflow-y:auto;
+  margin-top:0.5rem;
+}
+.post {
+  background: rgba(255,255,255,0.1);
+  padding:0.5rem;
+  border-radius:15px;
+  margin-bottom:0.5rem;
+}
+.word-bubble, .bible-verse {
+  text-align:center;
+  margin-top:0.5rem;
+  color:var(--accent);
+  font-weight:600;
+  font-size:1.2rem;
+  padding:0.7rem;
+  border-radius:15px;
+  cursor:pointer;
+  transition: transform 0.3s;
+  background: rgba(255,255,255,0.05);
+}
+.word-bubble.animate, .bible-verse.animate, .habitProgress.animate {animation:popIn 0.5s ease forwards;}
+@keyframes popIn {0%{transform:scale(0.8);opacity:0;}50%{transform:scale(1.2);opacity:1;}100%{transform:scale(1);opacity:1;}}
+#modeToggle {
+  position:fixed;
+  top:20px;
+  right:20px;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background: rgba(0,0,0,0.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:1.2rem;
+  color:#fff;
+  transition:0.3s;
+  z-index:1000;
+}
+body.light-mode #modeToggle {background: rgba(255,255,255,0.3); color:#111;}
+#timer {
+  font-weight:700;
+  font-size:1.5rem;
+  text-align:center;
+  padding:1rem;
+  border-radius:50px;
+  background: rgba(255,255,255,0.1);
+  margin-top:1rem;
+}
+.habitBar{height:15px; border-radius:10px; background:rgba(255,255,255,0.1); margin-top:0.5rem; width:100%;}
+.habitProgress{height:100%; width:0%; background:var(--accent); border-radius:10px; transition:width 0.5s;}
+footer {
+  text-align:center;
+  padding:1rem;
+  font-size:0.9rem;
+  color:var(--text-color);
+}
+footer a {color:var(--accent); text-decoration:none;}
+</style>
+</head>
+<body>
+<header><h1>Pocket Recovery Tool</h1></header>
+<div id="modeToggle">🌙</div>
+
+<main>
+<div class="panel">
+<h2>Sobriety Timer</h2>
+<input type="date" id="sobrietyDate">
+<div id="timer">0d 0h 0m 0s</div>
+</div>
+
+<div class="panel">
+<h2>Journal</h2>
+<select id="moodSelect">
+<option value="🙂 Happy">🙂 Happy</option>
+<option value="😔 Sad">😔 Sad</option>
+<option value="😰 Anxious">😰 Anxious</option>
+<option value="😌 Calm">😌 Calm</option>
+<option value="💪 Motivated">💪 Motivated</option>
+</select>
+<textarea id="journalInput" placeholder="Write your thoughts..."></textarea>
+<button id="saveJournal">Post</button>
+<div id="journalFeed"></div>
+</div>
+
+<div class="panel">
+<h2>Daily Reminder Tracker</h2>
+<label><input type="checkbox" class="reminderCheck"> Trust God</label>
+<label><input type="checkbox" class="reminderCheck"> Clean House</label>
+<label><input type="checkbox" class="reminderCheck"> Help Others</label>
+<div class="habitBar"><div class="habitProgress" id="reminderProgress"></div></div>
+</div>
+
+<div class="panel">
+<h2>Bible Verse</h2>
+<div id="bibleVerse" class="bible-verse">Click to generate</div>
+</div>
+
+<div class="panel">
+<h2>Word of the Day</h2>
+<div id="wordOfDay" class="word-bubble">Click to generate</div>
+</div>
+
+<div class="panel">
+<h2>Inspiration</h2>
+<div id="inspirationQuote" class="word-bubble">Click to generate</div>
+</div>
+</main>
+
+<footer>
+Suicide Hotline: <a href="tel:1-800-273-8255">1-800-273-8255</a><br>
+<a href="https://www.instagram.com/reverserunners" target="_blank">@runforrecovery</a><br>
+© 2025 RunForRecovery. Designed by Corey Gay
+</footer>
+
+<script>
+// Dark/Light Toggle
+const modeToggle = document.getElementById('modeToggle');
+modeToggle.addEventListener('click', ()=>{
+  document.body.classList.toggle('light-mode');
+  modeToggle.textContent = document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+});
+
+// Sobriety Timer
+const timerEl = document.getElementById('timer');
+const sobrietyInput = document.getElementById('sobrietyDate');
+if(localStorage.getItem('sobrietyDate')) sobrietyInput.value = localStorage.getItem('sobrietyDate');
+function updateTimer(){
+  if(!sobrietyInput.value) return;
+  const start=new Date(sobrietyInput.value);
+  const now=new Date();
+  const diff=now-start;
+  const d=Math.floor(diff/1000/60/60/24);
+  const h=Math.floor(diff/1000/60/60)%24;
+  const m=Math.floor(diff/1000/60)%60;
+  const s=Math.floor(diff/1000)%60;
+  timerEl.textContent=`${d}d ${h}h ${m}m ${s}s`;
+}
+sobrietyInput.addEventListener('change', ()=>{
+  localStorage.setItem('sobrietyDate', sobrietyInput.value);
+  updateTimer();
+});
+setInterval(updateTimer,1000);
+updateTimer();
+
+// Journal
+let journalEntries = JSON.parse(localStorage.getItem('journalEntries'))||[];
+const journalInputEl=document.getElementById('journalInput');
+const journalSelect=document.getElementById('moodSelect');
+const journalFeed=document.getElementById('journalFeed');
+function renderJournal(){
+  journalFeed.innerHTML='';
+  journalEntries.forEach(e=>{
+    const div=document.createElement('div');
+    div.className='post';
+    div.innerHTML=`<b>${e.mood}</b><br>${e.text}<br><small>${e.time}</small>`;
+    journalFeed.appendChild(div);
+  });
+}
+document.getElementById('saveJournal').addEventListener('click', ()=>{
+  if(!journalInputEl.value.trim()) return;
+  const now=new Date();
+  journalEntries.push({mood:journalSelect.value,text:journalInputEl.value,time:now.toLocaleString()});
+  localStorage.setItem('journalEntries',JSON.stringify(journalEntries));
+  journalInputEl.value='';
+  renderJournal();
+});
+renderJournal();
+
+// Daily Reminder Tracker
+const reminderChecks=document.querySelectorAll('.reminderCheck');
+const reminderProgress=document.getElementById('reminderProgress');
+function updateReminderProgress(){
+  const total=reminderChecks.length;
+  const checked=[...reminderChecks].filter(c=>c.checked).length;
+  reminderProgress.style.width=(checked/total*100)+'%';
+  reminderProgress.classList.add('animate');
+  setTimeout(()=>reminderProgress.classList.remove('animate'),500);
+}
+reminderChecks.forEach(c=>c.addEventListener('change',updateReminderProgress));
+updateReminderProgress();
+
+// Bible Verses
+const bibleVerses=[
+"Psalm 23:1 - The Lord is my shepherd; I shall not want.",
+"Philippians 4:13 - I can do all things through Christ who strengthens me.",
+"Jeremiah 29:11 - For I know the plans I have for you.",
+"Romans 8:28 - All things work together for good.",
+"Isaiah 41:10 - Fear not, for I am with you.",
+"Psalm 46:1 - God is our refuge and strength.",
+"Proverbs 3:5 - Trust in the Lord with all your heart.",
+"Matthew 11:28 - Come to me, all who labor and are heavy laden.",
+"John 14:27 - Peace I leave with you.",
+"Romans 12:2 - Be transformed by the renewing of your mind.",
+"Psalm 34:18 - The Lord is near to the brokenhearted.",
+"Ephesians 6:10 - Be strong in the Lord.",
+"2 Corinthians 12:9 - My grace is sufficient for you.",
+"Galatians 5:22 - Fruit of the Spirit is love, joy, peace.",
+"James 1:5 - If any lacks wisdom, let him ask God."
+];
+const bibleEl=document.getElementById('bibleVerse');
+bibleEl.addEventListener('click',()=>{
+  bibleEl.textContent = bibleVerses[Math.floor(Math.random()*bibleVerses.length)];
+  bibleEl.classList.add('animate');
+  setTimeout(()=>bibleEl.classList.remove('animate'),500);
+});
+
+// Inspirational Quotes
+const quotes=[
+"Every day is a new beginning.","Keep moving forward.","Progress, not perfection.",
+"Be the change you wish to see.","One step at a time.","Believe in yourself.",
+"Small wins matter.","Embrace the journey.","Courage conquers fear.",
+"Focus on what matters.","Stay humble.","Perseverance pays off.",
+"Kindness is strength.","Gratitude changes everything.","Faith over fear."
+];
+const quoteEl=document.getElementById('inspirationQuote');
+quoteEl.addEventListener('click',()=>{
+  quoteEl.textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  quoteEl.classList.add('animate');
+  setTimeout(()=>quoteEl.classList.remove('animate'),500);
+});
+
+// Word of the Day
+const words=["Integrity","Honesty","Kindness","Patience","Courage","Faith","Gratitude","Humility","Perseverance","Compassion"];
+const wordEl=document.getElementById('wordOfDay');
+wordEl.addEventListener('click',()=>{
+  wordEl.textContent = words[Math.floor(Math.random()*words.length)];
+  wordEl.classList.add('animate');
+  setTimeout(()=>wordEl.classList.remove('animate'),500);
+});
+</script>
+</body>
+</html>('animate'),500);
+});
+</script>
+</body>
+</html> at a time.","Let go of what you cannot control.","Courage doesn’t mean you don’t feel afraid."];
+function generateInspiration(){ document.getElementById('inspirationQuote').innerText = inspirationQuotes[Math.floor(Math.random()*inspirationQuotes.length)]; }
+document.getElementById('generateInspiration').addEventListener('click', generateInspiration);
+generateInspiration();
+</script>istory')||"[]");
+function displayHistory(){ 
+    const historyEl=document.getElementById('journalHistory'); 
+    historyEl.innerHTML=""; 
+    journalHistory.slice().reverse().forEach(entry=>{
+        const div=document.createElement('div'); 
+        div.classList.add('journal-entry');
+        div.innerHTML=`<strong>${entry.date}</strong>${entry.text}`; 
+        historyEl.appendChild(div); 
+    }); 
+}
+displayHistory();
+function saveJournal(){ 
+    if(!journalEl.value.trim()){ alert("Please write something before saving."); return; } 
+    journalHistory.push({text:journalEl.value,date:new Date().toLocaleString()}); 
+    localStorage.setItem('journalHistory',JSON.stringify(journalHistory)); 
+    journalEl.value=""; 
+    displayHistory(); 
+    alert("Your journal entry has been saved!"); 
+}
+
+// Share Progress
+const gratitudeQuotes=["I am grateful for my progress.","Today I choose positivity.","Small steps lead to big victories.","I celebrate each sober day.","Gratitude is my daily practice."];
+function shareProgress(){ 
+    const years = document.getElementById('years').textContent;
+    const months = document.getElementById('months').textContent;
+    const days = document.getElementById('days').textContent;
+    const quote = gratitudeQuotes[Math.floor(Math.random()*gratitudeQuotes.length)];
+    const shareText=`I have ${years} ${months} ${days} of sobriety!\n${quote}\nCheck out my progress: ${window.location.href}`; 
+    navigator.clipboard.writeText(shareText).then(()=>alert("Progress copied to clipboard!")); 
+}
+
+// Confetti
+function launchConfetti(){
+    const container=document.getElementById('confettiContainer');
+    for(let i=0;i<150;i++){
+        const conf=document.createElement('div');
+        conf.classList.add('confetti-piece');
+        conf.style.left=Math.random()*100+'%';
+        conf.style.animationDuration=(2+Math.random()*2)+'s';
+        container.appendChild(conf);
+        setTimeout(()=>conf.remove(),4000);
+    }
+}
+</script>
+</body>
+</html>
